@@ -1,10 +1,9 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { fetchRawData, aggregateRecords, parseYear, downloadCSV } from './services/dataService';
+import { fetchRawData, aggregateRecords, parseYear } from './services/dataService';
 import { AggregatedData, PrintRecord, FilterState } from './types';
 import { StatCard } from './components/StatCard';
 import { DashboardCharts } from './components/DashboardCharts';
 import { FilterBar } from './components/FilterBar';
-import { ImpactSummary } from './components/ImpactSummary';
 import { Printer, FileText, Leaf, RefreshCw, AlertCircle } from 'lucide-react';
 
 const App: React.FC = () => {
@@ -37,12 +36,11 @@ const App: React.FC = () => {
   }, []);
 
   // Filter Logic and Options Generation
-  const { filteredData, filterOptions, filteredRecords } = useMemo(() => {
+  const { filteredData, filterOptions } = useMemo(() => {
     if (allRecords.length === 0) {
       return { 
         filteredData: null, 
-        filterOptions: { years: [], departments: [], userTypes: [] },
-        filteredRecords: []
+        filterOptions: { years: [], departments: [], userTypes: [] } 
       };
     }
 
@@ -64,15 +62,9 @@ const App: React.FC = () => {
 
     return {
       filteredData: aggregated,
-      filterOptions: { years, departments, userTypes },
-      filteredRecords: filtered
+      filterOptions: { years, departments, userTypes }
     };
   }, [allRecords, filters]);
-
-  const handleExport = () => {
-    const filename = `ecoprint-export-${filters.year}-${filters.department === 'All' ? 'all' : filters.department}.csv`;
-    downloadCSV(filteredRecords, filename);
-  };
 
   return (
     <div className="min-h-screen bg-slate-50 font-sans text-gray-800">
@@ -88,16 +80,14 @@ const App: React.FC = () => {
               <h1 className="text-xl font-bold text-gray-900 tracking-tight">EcoPrint <span className="text-eco-600">Analytics</span></h1>
             </div>
           </div>
-          <div className="flex items-center gap-3">
-            <button 
-              onClick={loadData}
-              disabled={loading}
-              className="group flex items-center gap-2 px-4 py-2 text-sm font-medium text-eco-700 bg-eco-50 rounded-xl hover:bg-eco-100 transition-all active:scale-95 disabled:opacity-50"
-            >
-              <RefreshCw size={16} className={`group-hover:rotate-180 transition-transform duration-500 ${loading ? "animate-spin" : ""}`} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-          </div>
+          <button 
+            onClick={loadData}
+            disabled={loading}
+            className="group flex items-center gap-2 px-4 py-2 text-sm font-medium text-eco-700 bg-eco-50 rounded-xl hover:bg-eco-100 transition-all active:scale-95 disabled:opacity-50"
+          >
+            <RefreshCw size={16} className={`group-hover:rotate-180 transition-transform duration-500 ${loading ? "animate-spin" : ""}`} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
         </div>
       </nav>
 
@@ -129,19 +119,12 @@ const App: React.FC = () => {
         {!loading && !error && filteredData && (
           <div className="space-y-8">
             
-            {/* Filter Section with Export Button */}
+            {/* Filter Section */}
             <FilterBar 
               filters={filters} 
               setFilters={setFilters} 
               options={filterOptions} 
-              onExport={handleExport}
-              canExport={!loading && filteredRecords.length > 0}
             />
-
-            {/* Impact Summary Section */}
-            <div className="animate-fade-in-up" style={{ animationDelay: '0.05s' }}>
-              <ImpactSummary impact={filteredData.impact} />
-            </div>
 
             {/* Header Stats Row */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in-up" style={{ animationDelay: '0.1s' }}>
